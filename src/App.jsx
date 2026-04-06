@@ -52,7 +52,8 @@ function buildFacts(phase) {
   if (phase.tables==="sq") return [3,4,5,6,7,8,9,10,11,12].map(n=>[n,n]);
   const seen=new Set(), facts=[];
   for (const t of phase.tables)
-    for (let n=1;n<=12;n++) {
+    for (let n=2;n<=12;n++) {
+      if (t===1||t===0||n===1||n===0) continue;
       const [a,b]=[Math.min(t,n),Math.max(t,n)];
       const k=`${a}x${b}`;
       if (!seen.has(k)){seen.add(k);facts.push([a,b]);}
@@ -162,7 +163,7 @@ body { background:#07070f; }
 .pulse { animation:pulse .7s infinite; }
 .name-input { background:#131325; border:2px solid #2a2a4a; border-radius:14px; color:#fff; font-size:22px; font-weight:700; text-align:center; padding:14px; width:100%; font-family:'DM Sans',sans-serif; outline:none; }
 .name-input:focus { border-color:#4f46e5; background:#15152e; }
-.name-input::placeholder { color:#2a2a4a; }
+.name-input::placeholder { color:#555; }
 .phase-card { background:#0f0f1e; border-radius:16px; padding:14px; border:1px solid #1e1e3a; cursor:pointer; transition:all .15s; margin-bottom:8px; }
 .phase-card:hover:not(.locked) { background:#131328; border-color:#2e2e5a; transform:translateY(-1px); }
 .phase-card.locked { opacity:0.35; cursor:not-allowed; }
@@ -304,14 +305,18 @@ export default function App() {
   }
 
   function submitAnswer() {
-  if (!factRef.current || resultRef.current || !answer) return;
-  const [a, b] = factRef.current;
-  const val = parseInt(answer);
-  const t = Math.min((Date.now() - startMs) / 1000, TIMER_SECS + 1);
-  clearInterval(timerRef.current);
-  setTimerActive(false);
-  resolveAnswer(a, b, val, t);
-}
+    if (!factRef.current||resultRef.current) return;
+    setAnswer(cur=>{
+      if (!cur) return cur;
+      const [a,b] = factRef.current;
+      const val = parseInt(cur);
+      const t = Math.min((Date.now()-startMs)/1000, TIMER_SECS+1);
+      clearInterval(timerRef.current);
+      setTimerActive(false);
+      resolveAnswer(a,b,val,t);
+      return cur;
+    });
+  }
 
   function resolveAnswer(a, b, val, t) {
     const correct = val!==null && val===a*b;
@@ -393,7 +398,7 @@ export default function App() {
             <h1 style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:46,letterSpacing:2,lineHeight:1.1}}>
               Multiplication<br/><span style={{color:"#facc15"}}>Master</span>
             </h1>
-            <p style={{color:"#444",fontSize:14,marginTop:8}}>Enter your name to get on the leaderboard</p>
+            <p style={{color:"#888",fontSize:14,marginTop:8}}>Enter your name to get on the leaderboard</p>
           </div>
           <input className="name-input" placeholder="Your name" value={nameInput} maxLength={16}
             onChange={e=>setNameInput(e.target.value)}
